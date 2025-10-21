@@ -271,7 +271,7 @@ async def run_crawler(clone_id: str, url: str, depth: int, same_domain_only: boo
         
         await db.clones.update_one(
             {'id': clone_id},
-            {'$set': clone_status[clone_id]}
+            {'$set': dict(clone_status[clone_id])}
         )
         
     except Exception as e:
@@ -281,7 +281,7 @@ async def run_crawler(clone_id: str, url: str, depth: int, same_domain_only: boo
         
         await db.clones.update_one(
             {'id': clone_id},
-            {'$set': clone_status[clone_id]}
+            {'$set': dict(clone_status[clone_id])}
         )
 
 @api_router.post("/clone")
