@@ -320,11 +320,18 @@ async def start_clone(request: CloneRequest, background_tasks: BackgroundTasks):
 async def get_clone_status(clone_id: str):
     """Get real-time status of a clone"""
     if clone_id in clone_status:
-        return clone_status[clone_id]
+        # Return a clean copy to avoid ObjectId issues
+        status_copy = dict(clone_status[clone_id])
+        return status_copy
     
     # Check MongoDB
     clone = await db.clones.find_one({'id': clone_id}, {'_id': 0})
     if clone:
+        # Ensure all datetime objects are strings
+        if 'created_at' in clone and not isinstance(clone['created_at'], str):
+            clone['created_at'] = clone['created_at'].isoformat()
+        if 'completed_at' in clone and clone['completed_at'] and not isinstance(clone['completed_at'], str):
+            clone['completed_at'] = clone['completed_at'].isoformat()
         return clone
     
     raise HTTPException(status_code=404, detail="Clone not found")
