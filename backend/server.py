@@ -370,6 +370,14 @@ async def stream_clone_status(clone_id: str):
 async def list_clones():
     """List all cloned sites"""
     clones = await db.clones.find({}, {'_id': 0}).sort('created_at', -1).to_list(100)
+    
+    # Ensure all datetime objects are strings
+    for clone in clones:
+        if 'created_at' in clone and not isinstance(clone['created_at'], str):
+            clone['created_at'] = clone['created_at'].isoformat()
+        if 'completed_at' in clone and clone['completed_at'] and not isinstance(clone['completed_at'], str):
+            clone['completed_at'] = clone['completed_at'].isoformat()
+    
     return clones
 
 @api_router.put("/clone/{domain}/update")
