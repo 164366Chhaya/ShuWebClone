@@ -408,7 +408,7 @@ async def update_clone(domain: str, request: CloneRequest, background_tasks: Bac
         'error': None
     }
     
-    await db.clones.insert_one(clone_status[clone_id])
+    await db.clones.insert_one(dict(clone_status[clone_id]))
     background_tasks.add_task(run_crawler, clone_id, request.url, request.depth, request.same_domain_only)
     
     return {'clone_id': clone_id, 'message': 'Re-cloning started'}
