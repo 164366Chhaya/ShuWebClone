@@ -308,8 +308,8 @@ async def start_clone(request: CloneRequest, background_tasks: BackgroundTasks):
         'error': None
     }
     
-    # Save to MongoDB
-    await db.clones.insert_one(clone_status[clone_id])
+    # Save to MongoDB (create a copy to avoid contaminating in-memory data)
+    await db.clones.insert_one(dict(clone_status[clone_id]))
     
     # Start crawling in background
     background_tasks.add_task(run_crawler, clone_id, request.url, request.depth, request.same_domain_only)
